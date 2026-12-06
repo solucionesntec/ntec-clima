@@ -28,6 +28,9 @@ button.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:w
 .print-head{display:none}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.tilegrid{grid-template-columns:1fr 1fr}}
 @media print{body{background:white}header,nav,.no-print{display:none!important}main{padding:0;max-width:none}.panel{display:none!important}#presupuesto.panel{display:block!important}.card{box-shadow:none;border:0;padding:0}.print-head{display:block!important}}
+
+.quote{padding:20px}.quote-head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--orange);padding-bottom:12px}.brand-mark{font-size:28px;font-weight:900;letter-spacing:2px;color:var(--navy)}.quote-head small{display:block;color:var(--orange);font-size:10px;font-weight:bold;letter-spacing:.8px}.quote-title{text-align:right;color:var(--navy)}.quote-title strong{display:block;font-size:22px;letter-spacing:1px}.quote-title span{display:block;font-size:12px;margin-top:4px}.company-line{font-weight:bold;color:var(--navy);margin-top:10px}.contact-line{font-size:11px;color:var(--muted);padding:5px 0 16px;border-bottom:1px solid #dbe2e9}.quote h3{margin:20px 0 9px;padding-bottom:6px;border-bottom:1px solid #dce4ec;font-size:14px;text-transform:uppercase;letter-spacing:.35px}.table-wrap{overflow-x:auto}.quote-table{width:100%;border-collapse:collapse;font-size:12px}.quote-table th{background:var(--navy);color:white;padding:9px 6px;text-align:left}.quote-table td{padding:6px;border-bottom:1px solid #e3e8ee}.quote-table input{padding:8px 6px;font-size:12px;min-width:65px}.quote-table td:first-child input{min-width:145px}.quote-table td button{padding:7px 9px}.economic{background:#f4f7fa;border:1px solid #dce4ec;border-radius:10px;padding:12px}.economic>div:not(.deposit){display:flex;justify-content:space-between;padding:5px 0;font-size:13px}.economic .grand{border-top:2px solid var(--orange);margin-top:6px;padding-top:12px!important;color:var(--navy);font-size:18px!important}.grand b{font-size:23px}.deposit{align-items:end;margin-top:8px}.deposit strong{display:block;padding:12px 0;color:var(--navy);font-size:18px}.quote-footer{margin-top:22px;padding-top:12px;border-top:2px solid var(--orange);text-align:center;font-size:11px;line-height:1.6;color:var(--muted)}
+@media print{.quote{padding:8mm!important}.quote h3{break-after:avoid}.quote-table{font-size:10px}.quote-table th,.quote-table td{padding:5px}.quote-table input{border:0;padding:2px;background:transparent}.quote-table .no-print{display:none!important}.quote .actions,.quote .muted.no-print{display:none!important}input,textarea{border:0!important;padding:3px!important;background:transparent!important}.quote textarea{min-height:45px}.economic{break-inside:avoid}}
 </style></head><body>
 <header><h1>NTEC CLIMA <span style="color:#f28c28">2.0</span></h1><p>SOLUCIONES NTEC · Gestión de servicios técnicos</p></header>
 <nav class="no-print">
@@ -58,14 +61,55 @@ button.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:w
 <div id="camposTecnicos"></div>
 <div class="actions"><button class="orange" onclick="transferirPresupuesto()">Continuar al presupuesto</button></div></div></section>
 
-<section id="presupuesto" class="panel"><div class="card">
-<div class="print-head"><h1>SOLUCIONES NTEC</h1><h2>Presupuesto de servicio técnico</h2><p>Climatización · Seguridad · Tecnología</p><hr></div>
-<h2 class="no-print">Datos del presupuesto</h2>
-<div class="grid"><div><label>Cliente</label><input id="cliente" placeholder="Nombre y apellido"></div><div><label>Teléfono</label><input id="telefono" placeholder="WhatsApp"></div><div><label>Localidad / domicilio</label><input id="localidad" placeholder="Dirección y localidad"></div><div><label>Rubro</label><input id="rubroPres" readonly></div><div><label>Trabajo</label><input id="tipoPres" readonly></div><div><label>Materiales / equipos ($)</label><input id="materiales" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Mano de obra ($)</label><input id="mano" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Adicionales ($)</label><input id="adicionales" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Descuento ($)</label><input id="descuento" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Seña (%)</label><input id="sena" type="number" min="0" max="100" value="50" oninput="totalizar()"></div></div>
-<label>Detalle técnico / observaciones</label><textarea id="detalle" placeholder="Descripción del trabajo, materiales incluidos, garantías y condiciones"></textarea>
-<div id="totalBox" class="result">Total: <span class="big">$0</span></div>
+<section id="presupuesto" class="panel"><div class="card quote">
+<div class="quote-head">
+  <div><div class="brand-mark">NTEC</div><b>SOLUCIONES NTEC</b><small>SEGURIDAD Y TECNOLOGÍA</small></div>
+  <div class="quote-title"><strong>PRESUPUESTO</strong><span>N.º <span id="numeroPres">—</span></span><span id="fechaPres"></span></div>
+</div>
+<div class="company-line">Instalación · Mantenimiento · Servicio técnico</div>
+<div class="contact-line">351 677 6720 · WhatsApp 354 750 4349 · solucionesntec.com.ar</div>
+<h3>01. Datos del cliente</h3>
+<div class="grid">
+ <div><label>Cliente / Razón social</label><input id="cliente" placeholder="Nombre y apellido"></div>
+ <div><label>Teléfono / WhatsApp</label><input id="telefono" placeholder="Número de contacto"></div>
+ <div><label>Domicilio del servicio</label><input id="localidad" placeholder="Calle, número y localidad"></div>
+ <div><label>Rubro</label><input id="rubroPres" readonly></div>
+ <div><label>Tipo de trabajo</label><input id="tipoPres" readonly></div>
+ <div><label>Validez del presupuesto</label><input id="validez" value="7 días"></div>
+</div>
+<h3>02. Descripción y alcance del trabajo</h3>
+<textarea id="detalle" placeholder="Describí el trabajo a realizar, alcance, tareas incluidas y observaciones técnicas"></textarea>
+<h3>03. Materiales y equipos</h3>
+<div class="table-wrap"><table class="quote-table"><thead><tr><th>Descripción</th><th>Cant.</th><th>Precio unit.</th><th>Importe</th><th class="no-print"></th></tr></thead><tbody id="itemsBody"></tbody></table></div>
+<div class="actions no-print"><button class="light" onclick="agregarItem()">+ Agregar producto / material</button></div>
+<h3>04. Mano de obra y servicios</h3>
+<div class="grid">
+ <div><label>Detalle de mano de obra</label><input id="detalleMano" value="Mano de obra e instalación"></div>
+ <div><label>Importe mano de obra ($)</label><input id="mano" type="number" min="0" value="0" oninput="totalizar()"></div>
+ <div><label>Adicionales / traslados ($)</label><input id="adicionales" type="number" min="0" value="0" oninput="totalizar()"></div>
+ <div><label>Descuento ($)</label><input id="descuento" type="number" min="0" value="0" oninput="totalizar()"></div>
+</div>
+<h3>05. Resumen económico</h3>
+<div class="economic">
+ <div><span>Materiales y equipos</span><b id="subtotalItems">$0</b></div>
+ <div><span>Mano de obra</span><b id="resMano">$0</b></div>
+ <div><span>Adicionales</span><b id="resAdicionales">$0</b></div>
+ <div><span>Descuento</span><b id="resDescuento">− $0</b></div>
+ <div class="grand"><span>TOTAL</span><b id="totalValue">$0</b></div>
+ <div class="grid deposit"><div><label>Seña / anticipo (%)</label><input id="sena" type="number" min="0" max="100" value="50" oninput="totalizar()"></div><div><label>Saldo restante</label><strong id="saldoValue">$0</strong></div></div>
+</div>
+<h3>06. Garantía y condiciones comerciales</h3>
+<div class="grid">
+ <div><label>Garantía de equipos</label><input id="garantiaEquipo" value="Según garantía del fabricante"></div>
+ <div><label>Garantía de instalación</label><input id="garantiaInstalacion" value="30 días sobre la instalación"></div>
+ <div><label>Forma de pago</label><input id="formaPago" value="Transferencia / efectivo"></div>
+ <div><label>Financiación</label><input id="financiacion" value="Consultar financiación con tarjeta"></div>
+</div>
+<label>Condiciones / aclaraciones</label><textarea id="condiciones" placeholder="Condiciones particulares, exclusiones o aclaraciones"></textarea>
+<div class="quote-footer"><b>SOLUCIONES NTEC</b><br>Seguridad y Tecnología · Alta Gracia, Córdoba<br>WhatsApp 354 750 4349 · Tel. 351 677 6720</div>
 <div class="actions no-print"><button onclick="totalizar()">Calcular</button><button class="orange" onclick="guardarTrabajo()">Guardar presupuesto</button><button onclick="pdf()">Exportar PDF A4</button></div>
-<p class="muted no-print">El PDF se genera con la función de impresión de Android. Elegí “Guardar como PDF”.</p></div></section>
+<p class="muted no-print">Para generar el PDF, elegí “Guardar como PDF” en la ventana de impresión de Android.</p>
+</div></section>
 
 <section id="clientes" class="panel"><div class="card"><h2>Clientes</h2><label>Buscar cliente</label><input id="buscarCliente" placeholder="Nombre o teléfono" oninput="mostrarClientes()"><div id="listaClientes"></div></div></section>
 <section id="historial" class="panel"><div class="card"><h2>Historial de trabajos</h2><div class="grid"><div><label>Filtrar por rubro</label><select id="filtroRubro" onchange="mostrarHistorial()"><option value="">Todos los rubros</option></select></div><div><label>Estado</label><select id="filtroEstado" onchange="mostrarHistorial()"><option value="">Todos</option><option>Pendiente</option><option>Aprobado</option><option>Realizado</option><option>Cobrado</option></select></div></div><div id="listaHistorial"></div><div class="actions no-print"><button onclick="exportarCSV()">Exportar CSV</button></div></div></section>
@@ -100,9 +144,11 @@ function transferirPresupuesto(){let vals=[...document.querySelectorAll('[data-t
 function tarifa(r){let a=JSON.parse(localStorage.getItem('ntec_tarifas')||'{}');return a[r]||{mano:0,materiales:0,sena:50}}
 function cargarTarifa(){let r=$('tarRubro').value,t=tarifa(r);$('tarMano').value=t.mano;$('tarMateriales').value=t.materiales;$('tarSena').value=t.sena}
 function guardarTarifa(){let a=JSON.parse(localStorage.getItem('ntec_tarifas')||'{}');a[$('tarRubro').value]={mano:+$('tarMano').value||0,materiales:+$('tarMateriales').value||0,sena:+$('tarSena').value||50};localStorage.setItem('ntec_tarifas',JSON.stringify(a));alert('Tarifario guardado para '+$('tarRubro').value)}
-function totalizar(){let mat=+$('materiales').value||0,mano=+$('mano').value||0,add=+$('adicionales').value||0,desc=+$('descuento').value||0,total=Math.max(0,mat+mano+add-desc),p=Math.min(100,Math.max(0,+$('sena').value||0)),s=total*p/100;$('totalBox').innerHTML='Total: <span class="big">'+fmt(total)+'</span><br>Seña ('+p+'%): '+fmt(s)+' · Saldo: '+fmt(total-s);return total}
+function agregarItem(desc='',cant=1,precio=0){let tr=document.createElement('tr');tr.innerHTML='<td><input class="item-desc" placeholder="Producto / material" value="'+esc(desc)+'"></td><td><input class="item-cant" type="number" min="0" step="0.01" value="'+cant+'" oninput="totalizar()"></td><td><input class="item-precio" type="number" min="0" value="'+precio+'" oninput="totalizar()"></td><td class="item-importe">'+fmt(cant*precio)+'</td><td class="no-print"><button class="light" onclick="this.closest(\'tr\').remove();totalizar()">×</button></td>'; $('itemsBody').appendChild(tr);totalizar()}
+function obtenerItems(){return [...document.querySelectorAll('#itemsBody tr')].map(tr=>({descripcion:tr.querySelector('.item-desc').value,cantidad:+tr.querySelector('.item-cant').value||0,precio:+tr.querySelector('.item-precio').value||0,importe:(+tr.querySelector('.item-cant').value||0)*(+tr.querySelector('.item-precio').value||0)}))}
+function totalizar(){let items=obtenerItems(),mat=items.reduce((s,x)=>s+x.importe,0),mano=+$('mano').value||0,add=+$('adicionales').value||0,desc=+$('descuento').value||0,total=Math.max(0,mat+mano+add-desc),p=Math.min(100,Math.max(0,+$('sena').value||0)),s=total*p/100;$('subtotalItems').textContent=fmt(mat);$('resMano').textContent=fmt(mano);$('resAdicionales').textContent=fmt(add);$('resDescuento').textContent='− '+fmt(desc);$('totalValue').textContent=fmt(total);$('saldoValue').textContent=fmt(total-s);return total}
 function trabajos(){return JSON.parse(localStorage.getItem('ntec_trabajos')||'[]')}
-function guardarTrabajo(){let cliente=$('cliente').value.trim();if(!cliente){alert('Ingresá el nombre del cliente');return}let a=trabajos(),t={id:Date.now(),fecha:new Date().toLocaleDateString('es-AR'),cliente,telefono:$('telefono').value,localidad:$('localidad').value,rubro:$('rubroPres').value||rubroActual,tipo:$('tipoPres').value||$('tipoTrabajo').value,materiales:+$('materiales').value||0,mano:+$('mano').value||0,adicionales:+$('adicionales').value||0,descuento:+$('descuento').value||0,sena:+$('sena').value||50,total:totalizar(),detalle:$('detalle').value,estado:'Pendiente'};a.unshift(t);localStorage.setItem('ntec_trabajos',JSON.stringify(a));let c=clientes();if(!c.some(x=>x.telefono&&x.telefono===t.telefono||x.nombre.toLowerCase()===cliente.toLowerCase())){c.push({nombre:cliente,telefono:t.telefono,localidad:t.localidad});localStorage.setItem('ntec_clientes',JSON.stringify(c))}refreshAll();alert('Presupuesto guardado en el historial.')}
+function guardarTrabajo(){let cliente=$('cliente').value.trim();if(!cliente){alert('Ingresá el nombre del cliente');return}let a=trabajos(),items=obtenerItems(),t={id:Date.now(),fecha:new Date().toLocaleDateString('es-AR'),numero:String(Date.now()).slice(-6),cliente,telefono:$('telefono').value,localidad:$('localidad').value,rubro:$('rubroPres').value||rubroActual,tipo:$('tipoPres').value||$('tipoTrabajo').value,items,materiales:items.reduce((s,x)=>s+x.importe,0),detalleMano:$('detalleMano').value,mano:+$('mano').value||0,adicionales:+$('adicionales').value||0,descuento:+$('descuento').value||0,sena:+$('sena').value||50,validez:$('validez').value,garantiaEquipo:$('garantiaEquipo').value,garantiaInstalacion:$('garantiaInstalacion').value,formaPago:$('formaPago').value,financiacion:$('financiacion').value,condiciones:$('condiciones').value,total:totalizar(),detalle:$('detalle').value,estado:'Pendiente'};$('numeroPres').textContent=t.numero;a.unshift(t);localStorage.setItem('ntec_trabajos',JSON.stringify(a));let c=clientes();if(!c.some(x=>x.telefono&&x.telefono===t.telefono||x.nombre.toLowerCase()===cliente.toLowerCase())){c.push({nombre:cliente,telefono:t.telefono,localidad:t.localidad});localStorage.setItem('ntec_clientes',JSON.stringify(c))}refreshAll();alert('Presupuesto guardado en el historial.')}
 function clientes(){return JSON.parse(localStorage.getItem('ntec_clientes')||'[]')}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mostrarClientes(){let q=($('buscarCliente').value||'').toLowerCase(),a=clientes().filter(x=>(x.nombre+' '+x.telefono+' '+x.localidad).toLowerCase().includes(q));$('listaClientes').innerHTML=a.length?a.map(x=>'<div class="item"><b>'+esc(x.nombre)+'</b><br>'+esc(x.telefono)+' · '+esc(x.localidad)+'</div>').join(''):'No hay clientes coincidentes.'}
@@ -111,5 +157,5 @@ function cambiarEstado(id,v){let a=trabajos();let x=a.find(t=>t.id===id);if(x)x.
 function exportarCSV(){let a=[['Fecha','Cliente','Teléfono','Localidad','Rubro','Trabajo','Materiales','Mano de obra','Adicionales','Descuento','Total','Estado','Detalle'],...trabajos().map(x=>[x.fecha,x.cliente,x.telefono,x.localidad,x.rubro,x.tipo,x.materiales,x.mano,x.adicionales,x.descuento,x.total,x.estado,x.detalle])],s=a.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}));el.download='ntec-clima-trabajos.csv';el.click()}
 function pdf(){totalizar();if(window.NtecNative&&window.NtecNative.printPdf)window.NtecNative.printPdf();else window.print()}
 function refreshAll(){let a=trabajos();$('kTrabajos').textContent=a.length;$('kClientes').textContent=clientes().length;$('kPendientes').textContent=a.filter(x=>x.estado==='Pendiente').length;$('kTotal').textContent=fmt(a.reduce((s,x)=>s+x.total,0));mostrarClientes();mostrarHistorial()}
-$('tarRubro').innerHTML=RUBROS.map(x=>'<option>'+x+'</option>').join('');$('filtroRubro').innerHTML='<option value="">Todos los rubros</option>'+RUBROS.map(x=>'<option>'+x+'</option>').join('');$('tarRubro').value='Climatización';cargarTarifa();selectRubro('Climatización',document.querySelector('#rubroTiles button'));refreshAll();
+$('tarRubro').innerHTML=RUBROS.map(x=>'<option>'+x+'</option>').join('');$('filtroRubro').innerHTML='<option value="">Todos los rubros</option>'+RUBROS.map(x=>'<option>'+x+'</option>').join('');$('tarRubro').value='Climatización';cargarTarifa();selectRubro('Climatización',document.querySelector('#rubroTiles button'));agregarItem();$('fechaPres').textContent=new Date().toLocaleDateString('es-AR');refreshAll();
 </script></body></html>
