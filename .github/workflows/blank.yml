@@ -26,7 +26,16 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      # Keep one debug signing key across builds so Android can update the installed app.
+      - name: Restore stable Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: ntec-android-debug-signing-v1
+
       - name: Build APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
         run: gradle assembleDebug
 
       - name: Upload APK
