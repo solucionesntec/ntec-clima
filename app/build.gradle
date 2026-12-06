@@ -1,2 +1,2 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.solucionesntec.ntecclima'; compileSdk 35; defaultConfig { applicationId 'com.solucionesntec.ntecclima'; minSdk 23; targetSdk 35; versionCode 1; versionName '1.0.0' } }
+android { namespace 'com.solucionesntec.ntecclima'; compileSdk 35; defaultConfig { applicationId 'com.solucionesntec.ntecclima'; minSdk 23; targetSdk 35; versionCode (System.getenv('VERSION_CODE')?.toInteger() ?: 1); versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1') } }
