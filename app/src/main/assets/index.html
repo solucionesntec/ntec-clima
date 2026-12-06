@@ -1,17 +1,115 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NTEC CLIMA</title><style>
-:root{--n:#102b4e;--o:#f28c28}*{box-sizing:border-box}body{margin:0;background:#f2f5f8;font-family:Arial;color:#172536}header{background:var(--n);color:white;padding:20px;border-bottom:5px solid var(--o)}nav{display:flex;gap:6px;overflow:auto;background:white;padding:10px;position:sticky;top:0}button{padding:12px;border:0;border-radius:8px;background:var(--n);color:white;font-weight:bold}nav button{background:#e7edf3;color:var(--n)}nav button.active{background:var(--o);color:white}main{max-width:800px;margin:auto;padding:14px}.panel{display:none}.panel.active{display:block}.card{background:white;border-radius:12px;padding:16px;margin-bottom:14px}h2{color:var(--n)}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5df;border-radius:8px;font-size:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{background:#edf4fa;padding:14px;border-radius:8px;margin-top:12px}.big{font-size:24px;color:var(--n);font-weight:bold}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.print-head{display:none}@media(max-width:480px){.grid{grid-template-columns:1fr}}@media print{header,nav,.no-print{display:none!important}main{padding:0}.panel{display:none!important}#presupuesto{display:block!important}.print-head{display:block}}
-</style></head><body><header><h1>NTEC CLIMA</h1><p>Soluciones NTEC · Climatización</p></header><nav class="no-print"><button class="active" onclick="tab('calc',this)">Capacidad</button><button onclick="tab('presupuesto',this)">Presupuesto</button><button onclick="tab('tarifa',this)">Tarifario</button><button onclick="tab('historial',this)">Historial</button></nav><main>
-<section id="calc" class="panel active"><div class="card"><h2>Calculadora de frigorías</h2><label>Superficie (m²)</label><input id="m2" type="number"><div class="grid"><div><label>Sol</label><select id="sol"><option value="1">Normal</option><option value="1.1">Alta</option><option value=".9">Baja</option></select></div><div><label>Altura</label><select id="alt"><option value="1">Normal</option><option value="1.1">Alta</option></select></div><div><label>Aislación</label><select id="ais"><option value="1">Normal</option><option value="1.1">Deficiente</option><option value=".95">Buena</option></select></div><div><label>Personas</label><input id="pers" type="number" value="2"></div></div><button onclick="calc()">Calcular</button><div id="res" class="result">Ingresá los datos.</div></div></section>
-<section id="presupuesto" class="panel"><div class="card"><div class="print-head"><h1>SOLUCIONES NTEC</h1><h2>Presupuesto de climatización</h2></div><h2 class="no-print">Presupuesto</h2><div class="grid"><div><label>Cliente</label><input id="cliente"></div><div><label>Localidad</label><input id="localidad"></div><div><label>Equipo</label><input id="equipo"></div><div><label>Metros adicionales</label><input id="metros" type="number" value="0"></div><div><label>Precio por metro ($)</label><input id="pmetro" type="number"></div><div><label>Mano de obra ($)</label><input id="mano" type="number"></div><div><label>Seña (%)</label><input id="sena" type="number" value="50"></div></div><label>Observaciones</label><textarea id="notas"></textarea><div id="total" class="result">Total: $0</div><div class="actions no-print"><button onclick="tot()">Calcular total</button><button onclick="save()">Guardar</button><button onclick="pdf()">Exportar PDF A4</button></div></div></section>
-<section id="tarifa" class="panel"><div class="card"><h2>Tarifario</h2><label>Mano de obra ($)</label><input id="tmano" type="number"><label>Metro adicional ($)</label><input id="tpmetro" type="number"><label>Seña (%)</label><input id="tsena" type="number" value="50"><button onclick="saveTar()">Guardar tarifario</button></div></section>
-<section id="historial" class="panel"><div class="card"><h2>Historial</h2><div id="lista">Sin presupuestos.</div><button class="no-print" onclick="csv()">Exportar CSV</button></div></section></main>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NTEC CLIMA 2.0</title>
+<style>
+:root{--navy:#102b4e;--orange:#f28c28;--bg:#f2f5f8;--ink:#1c2a39;--muted:#667789}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102b4e,#1b426c);color:white;padding:20px 18px;border-bottom:5px solid var(--orange)}
+header h1{margin:0;font-size:25px;letter-spacing:.7px}header p{margin:5px 0 0;color:#d9e4ef;font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:white;position:sticky;top:0;z-index:3;box-shadow:0 2px 6px #142b4510}
+nav button{white-space:nowrap;background:#e8edf3;color:var(--navy);padding:11px 14px}
+nav button.active{background:var(--orange);color:white}
+main{max-width:900px;margin:auto;padding:14px}.panel{display:none}.panel.active{display:block}
+.card{background:white;border-radius:13px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #102b4e0c}
+h2{margin:0 0 14px;color:var(--navy);font-size:20px}h3{margin:0 0 8px;color:var(--navy)}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5df;border-radius:8px;font-size:15px;background:white;color:var(--ink)}
+textarea{min-height:78px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:8px;padding:12px 15px;background:var(--navy);color:white;font-weight:bold;cursor:pointer}
+button.orange{background:var(--orange)}button.light{background:#e8edf3;color:var(--navy)}
+button.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1;min-width:125px}
+.tilegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{border:1px solid #e1e7ee;border-radius:12px;padding:14px;background:#fff;text-align:left;color:var(--navy);min-height:88px}
+.tile b{display:block;font-size:15px;margin:6px 0 3px}.tile small{color:var(--muted);font-weight:normal}
+.tile.selected{border:2px solid var(--orange);background:#fff8f0}
+.kpi{background:#edf3f8;border-radius:10px;padding:14px}.kpi strong{display:block;font-size:22px;color:var(--navy)}
+.muted{font-size:12px;color:var(--muted)}.result{background:#edf4fa;border-left:4px solid var(--orange);padding:14px;border-radius:8px;margin-top:12px}
+.big{font-size:24px;font-weight:bold;color:var(--navy)}.item{border-top:1px solid #e5eaf0;padding:12px 0}.tag{display:inline-block;background:#eaf0f6;color:#24415f;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:bold}
+.status{padding:6px;border-radius:7px;background:#fff2df;color:#8b4b00;font-size:12px}
+.print-head{display:none}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.tilegrid{grid-template-columns:1fr 1fr}}
+@media print{body{background:white}header,nav,.no-print{display:none!important}main{padding:0;max-width:none}.panel{display:none!important}#presupuesto.panel{display:block!important}.card{box-shadow:none;border:0;padding:0}.print-head{display:block!important}}
+</style></head><body>
+<header><h1>NTEC CLIMA <span style="color:#f28c28">2.0</span></h1><p>SOLUCIONES NTEC · Gestión de servicios técnicos</p></header>
+<nav class="no-print">
+<button class="active" onclick="tab('inicio',this)">Inicio</button><button onclick="tab('nuevo',this)">Nuevo trabajo</button><button onclick="tab('presupuesto',this)">Presupuesto</button><button onclick="tab('clientes',this)">Clientes</button><button onclick="tab('historial',this)">Historial</button><button onclick="tab('ajustes',this)">Tarifarios</button>
+</nav><main>
+<section id="inicio" class="panel active">
+<div class="card"><h2>Panel de gestión</h2><p class="muted">Resumen guardado en este dispositivo</p><div class="grid">
+<div class="kpi"><strong id="kTrabajos">0</strong><span class="muted">Trabajos registrados</span></div><div class="kpi"><strong id="kClientes">0</strong><span class="muted">Clientes</span></div>
+<div class="kpi"><strong id="kPendientes">0</strong><span class="muted">Pendientes</span></div><div class="kpi"><strong id="kTotal">$0</strong><span class="muted">Total presupuestado</span></div></div>
+<button class="full orange" onclick="tabById('nuevo')">+ Crear nuevo trabajo</button></div>
+<div class="card"><h2>Rubros disponibles</h2><div class="tilegrid">
+<button class="tile" onclick="newFor('Climatización')">❄️<b>Climatización</b><small>Instalación, limpieza y reparación</small></button>
+<button class="tile" onclick="newFor('CCTV')">📹<b>CCTV</b><small>Cámaras, DVR/NVR y cableado</small></button>
+<button class="tile" onclick="newFor('Alarmas')">🛡️<b>Alarmas</b><small>Paneles, sensores y monitoreo</small></button>
+<button class="tile" onclick="newFor('Electricidad')">⚡<b>Electricidad</b><small>Instalaciones y reparaciones</small></button>
+<button class="tile" onclick="newFor('Conectividad')">📡<b>Conectividad</b><small>Starlink, redes y Wi-Fi</small></button>
+<button class="tile" onclick="newFor('Otros servicios')">🔧<b>Otros servicios</b><small>Trabajos personalizados</small></button>
+</div></div></section>
+
+<section id="nuevo" class="panel"><div class="card"><h2>Nuevo trabajo</h2><label>Seleccionar rubro</label><div class="tilegrid" id="rubroTiles">
+<button class="tile selected" onclick="selectRubro('Climatización',this)">❄️<b>Climatización</b><small>Aire acondicionado</small></button>
+<button class="tile" onclick="selectRubro('CCTV',this)">📹<b>CCTV</b><small>Cámaras y grabadores</small></button>
+<button class="tile" onclick="selectRubro('Alarmas',this)">🛡️<b>Alarmas</b><small>Intrusión y monitoreo</small></button>
+<button class="tile" onclick="selectRubro('Electricidad',this)">⚡<b>Electricidad</b><small>Instalaciones</small></button>
+<button class="tile" onclick="selectRubro('Conectividad',this)">📡<b>Conectividad</b><small>Redes y Starlink</small></button>
+<button class="tile" onclick="selectRubro('Otros servicios',this)">🔧<b>Otros servicios</b><small>Personalizado</small></button></div>
+<label>Tipo de trabajo</label><select id="tipoTrabajo"></select>
+<div id="camposTecnicos"></div>
+<div class="actions"><button class="orange" onclick="transferirPresupuesto()">Continuar al presupuesto</button></div></div></section>
+
+<section id="presupuesto" class="panel"><div class="card">
+<div class="print-head"><h1>SOLUCIONES NTEC</h1><h2>Presupuesto de servicio técnico</h2><p>Climatización · Seguridad · Tecnología</p><hr></div>
+<h2 class="no-print">Datos del presupuesto</h2>
+<div class="grid"><div><label>Cliente</label><input id="cliente" placeholder="Nombre y apellido"></div><div><label>Teléfono</label><input id="telefono" placeholder="WhatsApp"></div><div><label>Localidad / domicilio</label><input id="localidad" placeholder="Dirección y localidad"></div><div><label>Rubro</label><input id="rubroPres" readonly></div><div><label>Trabajo</label><input id="tipoPres" readonly></div><div><label>Materiales / equipos ($)</label><input id="materiales" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Mano de obra ($)</label><input id="mano" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Adicionales ($)</label><input id="adicionales" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Descuento ($)</label><input id="descuento" type="number" min="0" value="0" oninput="totalizar()"></div><div><label>Seña (%)</label><input id="sena" type="number" min="0" max="100" value="50" oninput="totalizar()"></div></div>
+<label>Detalle técnico / observaciones</label><textarea id="detalle" placeholder="Descripción del trabajo, materiales incluidos, garantías y condiciones"></textarea>
+<div id="totalBox" class="result">Total: <span class="big">$0</span></div>
+<div class="actions no-print"><button onclick="totalizar()">Calcular</button><button class="orange" onclick="guardarTrabajo()">Guardar presupuesto</button><button onclick="pdf()">Exportar PDF A4</button></div>
+<p class="muted no-print">El PDF se genera con la función de impresión de Android. Elegí “Guardar como PDF”.</p></div></section>
+
+<section id="clientes" class="panel"><div class="card"><h2>Clientes</h2><label>Buscar cliente</label><input id="buscarCliente" placeholder="Nombre o teléfono" oninput="mostrarClientes()"><div id="listaClientes"></div></div></section>
+<section id="historial" class="panel"><div class="card"><h2>Historial de trabajos</h2><div class="grid"><div><label>Filtrar por rubro</label><select id="filtroRubro" onchange="mostrarHistorial()"><option value="">Todos los rubros</option></select></div><div><label>Estado</label><select id="filtroEstado" onchange="mostrarHistorial()"><option value="">Todos</option><option>Pendiente</option><option>Aprobado</option><option>Realizado</option><option>Cobrado</option></select></div></div><div id="listaHistorial"></div><div class="actions no-print"><button onclick="exportarCSV()">Exportar CSV</button></div></div></section>
+<section id="ajustes" class="panel"><div class="card"><h2>Tarifarios por rubro</h2><p class="muted">Configurá valores base independientes. Se pueden modificar en cada presupuesto.</p><label>Rubro</label><select id="tarRubro" onchange="cargarTarifa()"></select><label>Mano de obra base ($)</label><input id="tarMano" type="number"><label>Materiales de referencia ($)</label><input id="tarMateriales" type="number"><label>Seña predeterminada (%)</label><input id="tarSena" type="number" value="50"><button class="full" onclick="guardarTarifa()">Guardar tarifario</button></div>
+<div class="card"><h2>Datos de Soluciones NTEC</h2><p>Los presupuestos se guardan localmente en este dispositivo. La aplicación funciona sin conexión.</p><p class="muted">La información no se sincroniza automáticamente con otros teléfonos.</p></div></section>
+</main>
 <script>
-const $=x=>document.getElementById(x),fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n||0);function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
-function calc(){let m=+$('m2').value;if(m<=0){$('res').textContent='Ingresá una superficie válida';return}let f=Math.round((m*650*+$('sol').value*+$('alt').value*+$('ais').value+(Math.max(1,+$('pers').value||1)-2)*150)/3.968);$('res').innerHTML='<b class="big">'+f.toLocaleString('es-AR')+' frigorías</b><br>Sugerencia comercial: '+(Math.ceil(f/500)*500).toLocaleString('es-AR')+' frigorías'}
-function tariffs(){return JSON.parse(localStorage.getItem('ntec_tarifa')||'{"mano":0,"metro":0,"sena":50}')}function tot(){let t=tariffs(),v=(+$('mano').value||t.mano)+(+$('metros').value||0)*(+$('pmetro').value||t.metro),s=+$('sena').value||t.sena;$('total').innerHTML='Total: <b class="big">'+fmt(v)+'</b><br>Seña: '+fmt(v*s/100)+' · Saldo: '+fmt(v-v*s/100);return v}
-function pdf(){tot();if(window.NtecNative)NtecNative.printPdf();else window.print()}function saveTar(){localStorage.setItem('ntec_tarifa',JSON.stringify({mano:+$('tmano').value||0,metro:+$('tpmetro').value||0,sena:+$('tsena').value||50}));alert('Tarifario guardado')}
-function hist(){return JSON.parse(localStorage.getItem('ntec_historial')||'[]')}function save(){if(!$('cliente').value.trim()){alert('Ingresá el cliente');return}let a=hist();a.unshift({fecha:new Date().toLocaleDateString('es-AR'),cliente:$('cliente').value,localidad:$('localidad').value,equipo:$('equipo').value,total:tot(),notas:$('notas').value});localStorage.setItem('ntec_historial',JSON.stringify(a));show();alert('Guardado')}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function show(){let a=hist();$('lista').innerHTML=a.length?a.map(x=>'<p>'+esc(x.fecha)+' · <b>'+esc(x.cliente)+'</b><br>'+esc(x.localidad)+' · '+esc(x.equipo)+'<br>'+fmt(x.total)+'</p>').join(''):'Sin presupuestos.'}
-function csv(){let a=[['Fecha','Cliente','Localidad','Equipo','Total','Observaciones'],...hist().map(x=>[x.fecha,x.cliente,x.localidad,x.equipo,x.total,x.notas])],s=a.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}));el.download='ntec-clima.csv';el.click()}
-let t=tariffs();$('tmano').value=t.mano;$('tpmetro').value=t.metro;$('tsena').value=t.sena;show();
+const $=id=>document.getElementById(id);
+const RUBROS=['Climatización','CCTV','Alarmas','Electricidad','Conectividad','Otros servicios'];
+const TIPOS={
+'Climatización':['Instalación de equipo','Limpieza y mantenimiento','Reparación','Diagnóstico técnico','Retiro / reinstalación','Otro'],
+'CCTV':['Instalación de cámaras','Ampliación de sistema','Configuración DVR/NVR','Mantenimiento','Reparación','Otro'],
+'Alarmas':['Instalación de alarma','Alta de sensores','Configuración de panel','Mantenimiento / reparación','Monitoreo / comunicación','Otro'],
+'Electricidad':['Instalación eléctrica','Reparación','Iluminación','Tablero / protecciones','Otro'],
+'Conectividad':['Instalación Starlink','Configuración de red Wi-Fi','Cableado de red','Optimización de señal','Otro'],
+'Otros servicios':['Visita técnica','Instalación','Reparación','Mantenimiento','Otro']};
+let rubroActual='Climatización',datosTecnicos={};
+const fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(n)||0);
+function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');refreshAll()}
+function tabById(id){let b=[...document.querySelectorAll('nav button')].find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"));tab(id,b)}
+function newFor(r){tabById('nuevo');selectRubro(r,[...document.querySelectorAll('#rubroTiles button')].find(x=>x.textContent.includes(r)))}
+function selectRubro(r,b){rubroActual=r;document.querySelectorAll('#rubroTiles button').forEach(x=>x.classList.remove('selected'));if(b)b.classList.add('selected');$('tipoTrabajo').innerHTML=TIPOS[r].map(x=>'<option>'+x+'</option>').join('');renderCampos();let t=tarifa(r);$('mano').value=t.mano||0;$('materiales').value=t.materiales||0;$('sena').value=t.sena??50}
+function renderCampos(){let fields={
+'Climatización':[['Equipo / capacidad','Ej. Split 3000 frigorías'],['Superficie del ambiente (m²)','number'],['Metros de cañería','number'],['Marca / modelo','']],
+'CCTV':[['Cantidad de cámaras','number'],['Marca / modelo',''],['DVR / NVR / almacenamiento',''],['Metros de cable estimados','number']],
+'Alarmas':[['Marca / modelo de panel',''],['Cantidad de zonas','number'],['Sensores / accesorios',''],['Comunicación / monitoreo','']],
+'Electricidad':[['Tipo de instalación',''],['Puntos / bocas / circuitos','number'],['Materiales principales',''],['Longitud aproximada (m)','number']],
+'Conectividad':[['Servicio / equipo','Ej. Starlink'],['Tipo de red',''],['Metros de cable','number'],['Ubicación / altura de montaje','']],
+'Otros servicios':[['Descripción del servicio',''],['Cantidad / unidades','number'],['Detalle adicional','']]
+}[rubroActual];$('camposTecnicos').innerHTML='<h3 style="margin-top:18px">Datos específicos del rubro</h3><div class="grid">'+fields.map((f,i)=>'<div><label>'+f[0]+'</label><input data-tech="'+i+'" type="'+(f[1]==='number'?'number':'text')+'" placeholder="'+(f[1]==='number'?'0':(f[1]||''))+'"></div>').join('')+'</div>'}
+function transferirPresupuesto(){let vals=[...document.querySelectorAll('[data-tech]')].map(x=>x.value);datosTecnicos={rubro:rubroActual,tipo:$('tipoTrabajo').value,campos:vals};$('rubroPres').value=rubroActual;$('tipoPres').value=$('tipoTrabajo').value;let desc=[...document.querySelectorAll('#camposTecnicos label')].map((l,i)=>l.textContent+': '+(vals[i]||'—')).join('\n');$('detalle').value=desc;tabById('presupuesto');totalizar()}
+function tarifa(r){let a=JSON.parse(localStorage.getItem('ntec_tarifas')||'{}');return a[r]||{mano:0,materiales:0,sena:50}}
+function cargarTarifa(){let r=$('tarRubro').value,t=tarifa(r);$('tarMano').value=t.mano;$('tarMateriales').value=t.materiales;$('tarSena').value=t.sena}
+function guardarTarifa(){let a=JSON.parse(localStorage.getItem('ntec_tarifas')||'{}');a[$('tarRubro').value]={mano:+$('tarMano').value||0,materiales:+$('tarMateriales').value||0,sena:+$('tarSena').value||50};localStorage.setItem('ntec_tarifas',JSON.stringify(a));alert('Tarifario guardado para '+$('tarRubro').value)}
+function totalizar(){let mat=+$('materiales').value||0,mano=+$('mano').value||0,add=+$('adicionales').value||0,desc=+$('descuento').value||0,total=Math.max(0,mat+mano+add-desc),p=Math.min(100,Math.max(0,+$('sena').value||0)),s=total*p/100;$('totalBox').innerHTML='Total: <span class="big">'+fmt(total)+'</span><br>Seña ('+p+'%): '+fmt(s)+' · Saldo: '+fmt(total-s);return total}
+function trabajos(){return JSON.parse(localStorage.getItem('ntec_trabajos')||'[]')}
+function guardarTrabajo(){let cliente=$('cliente').value.trim();if(!cliente){alert('Ingresá el nombre del cliente');return}let a=trabajos(),t={id:Date.now(),fecha:new Date().toLocaleDateString('es-AR'),cliente,telefono:$('telefono').value,localidad:$('localidad').value,rubro:$('rubroPres').value||rubroActual,tipo:$('tipoPres').value||$('tipoTrabajo').value,materiales:+$('materiales').value||0,mano:+$('mano').value||0,adicionales:+$('adicionales').value||0,descuento:+$('descuento').value||0,sena:+$('sena').value||50,total:totalizar(),detalle:$('detalle').value,estado:'Pendiente'};a.unshift(t);localStorage.setItem('ntec_trabajos',JSON.stringify(a));let c=clientes();if(!c.some(x=>x.telefono&&x.telefono===t.telefono||x.nombre.toLowerCase()===cliente.toLowerCase())){c.push({nombre:cliente,telefono:t.telefono,localidad:t.localidad});localStorage.setItem('ntec_clientes',JSON.stringify(c))}refreshAll();alert('Presupuesto guardado en el historial.')}
+function clientes(){return JSON.parse(localStorage.getItem('ntec_clientes')||'[]')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mostrarClientes(){let q=($('buscarCliente').value||'').toLowerCase(),a=clientes().filter(x=>(x.nombre+' '+x.telefono+' '+x.localidad).toLowerCase().includes(q));$('listaClientes').innerHTML=a.length?a.map(x=>'<div class="item"><b>'+esc(x.nombre)+'</b><br>'+esc(x.telefono)+' · '+esc(x.localidad)+'</div>').join(''):'No hay clientes coincidentes.'}
+function mostrarHistorial(){let a=trabajos(),r=$('filtroRubro').value,e=$('filtroEstado').value;a=a.filter(x=>(!r||x.rubro===r)&&(!e||x.estado===e));$('listaHistorial').innerHTML=a.length?a.map(x=>'<div class="item"><span class="tag">'+esc(x.rubro)+'</span> <span class="status">'+esc(x.estado)+'</span><br><b>'+esc(x.cliente)+'</b> · '+esc(x.fecha)+'<br>'+esc(x.tipo)+' · '+fmt(x.total)+'<br><select onchange="cambiarEstado('+x.id+',this.value)"><option '+(x.estado==='Pendiente'?'selected':'')+'>Pendiente</option><option '+(x.estado==='Aprobado'?'selected':'')+'>Aprobado</option><option '+(x.estado==='Realizado'?'selected':'')+'>Realizado</option><option '+(x.estado==='Cobrado'?'selected':'')+'>Cobrado</option></select></div>').join(''):'No hay trabajos para este filtro.'}
+function cambiarEstado(id,v){let a=trabajos();let x=a.find(t=>t.id===id);if(x)x.estado=v;localStorage.setItem('ntec_trabajos',JSON.stringify(a));refreshAll()}
+function exportarCSV(){let a=[['Fecha','Cliente','Teléfono','Localidad','Rubro','Trabajo','Materiales','Mano de obra','Adicionales','Descuento','Total','Estado','Detalle'],...trabajos().map(x=>[x.fecha,x.cliente,x.telefono,x.localidad,x.rubro,x.tipo,x.materiales,x.mano,x.adicionales,x.descuento,x.total,x.estado,x.detalle])],s=a.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}));el.download='ntec-clima-trabajos.csv';el.click()}
+function pdf(){totalizar();if(window.NtecNative&&window.NtecNative.printPdf)window.NtecNative.printPdf();else window.print()}
+function refreshAll(){let a=trabajos();$('kTrabajos').textContent=a.length;$('kClientes').textContent=clientes().length;$('kPendientes').textContent=a.filter(x=>x.estado==='Pendiente').length;$('kTotal').textContent=fmt(a.reduce((s,x)=>s+x.total,0));mostrarClientes();mostrarHistorial()}
+$('tarRubro').innerHTML=RUBROS.map(x=>'<option>'+x+'</option>').join('');$('filtroRubro').innerHTML='<option value="">Todos los rubros</option>'+RUBROS.map(x=>'<option>'+x+'</option>').join('');$('tarRubro').value='Climatización';cargarTarifa();selectRubro('Climatización',document.querySelector('#rubroTiles button'));refreshAll();
 </script></body></html>
