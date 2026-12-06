@@ -77,35 +77,37 @@ button.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:w
  <div><label>Tipo de trabajo</label><input id="tipoPres" readonly></div>
  <div><label>Validez del presupuesto</label><input id="validez" value="7 días"></div>
 </div>
-<h3>02. Descripción y alcance del trabajo</h3>
+<h3>02. ¿Qué trabajo vamos a realizar?</h3>
 <textarea id="detalle" placeholder="Describí el trabajo a realizar, alcance, tareas incluidas y observaciones técnicas"></textarea>
-<h3>03. Materiales y equipos</h3>
-<div class="table-wrap"><table class="quote-table"><thead><tr><th>Descripción</th><th>Cant.</th><th>Precio unit.</th><th>Importe</th><th class="no-print"></th></tr></thead><tbody id="itemsBody"></tbody></table></div>
-<div class="actions no-print"><button class="light" onclick="agregarItem()">+ Agregar producto / material</button></div>
-<h3>04. Mano de obra y servicios</h3>
+<h3>03. Precio del trabajo</h3>
 <div class="grid">
- <div><label>Detalle de mano de obra</label><input id="detalleMano" value="Mano de obra e instalación"></div>
- <div><label>Importe mano de obra ($)</label><input id="mano" type="number" min="0" value="0" oninput="totalizar()"></div>
- <div><label>Adicionales / traslados ($)</label><input id="adicionales" type="number" min="0" value="0" oninput="totalizar()"></div>
- <div><label>Descuento ($)</label><input id="descuento" type="number" min="0" value="0" oninput="totalizar()"></div>
+ <div><label>Equipos y materiales ($)</label><input id="materialesTotal" type="number" min="0" value="0" oninput="totalizar()"></div>
+ <div><label>Mano de obra ($)</label><input id="mano" type="number" min="0" value="0" oninput="totalizar()"></div>
+ <div><label>Traslado / adicionales ($)</label><input id="adicionales" type="number" min="0" value="0" oninput="totalizar()"></div>
+ <div><label>Descuento ($), si corresponde</label><input id="descuento" type="number" min="0" value="0" oninput="totalizar()"></div>
 </div>
-<h3>05. Resumen económico</h3>
+<details class="no-print" style="margin-top:12px"><summary style="color:var(--navy);font-weight:bold;cursor:pointer">Agregar detalle de equipos y materiales (opcional)</summary>
+<p class="muted">Usalo cuando necesites mostrar cada producto por separado en el presupuesto.</p>
+<div class="table-wrap"><table class="quote-table"><thead><tr><th>Descripción</th><th>Cant.</th><th>Precio unit.</th><th>Importe</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table></div>
+<div class="actions"><button class="light" onclick="agregarItem()">+ Agregar ítem</button></div>
+</details>
+<h3>04. Seña y saldo</h3>
 <div class="economic">
  <div><span>Materiales y equipos</span><b id="subtotalItems">$0</b></div>
  <div><span>Mano de obra</span><b id="resMano">$0</b></div>
  <div><span>Adicionales</span><b id="resAdicionales">$0</b></div>
  <div><span>Descuento</span><b id="resDescuento">− $0</b></div>
  <div class="grand"><span>TOTAL</span><b id="totalValue">$0</b></div>
- <div class="grid deposit"><div><label>Seña / anticipo (%)</label><input id="sena" type="number" min="0" max="100" value="50" oninput="totalizar()"></div><div><label>Saldo restante</label><strong id="saldoValue">$0</strong></div></div>
+ <div class="grid deposit"><div><label>Seña para reservar equipos/materiales (%)</label><input id="sena" type="number" min="0" max="100" value="50" oninput="totalizar()"></div><div><label>Saldo pendiente</label><strong id="saldoValue">$0</strong></div></div>
 </div>
-<h3>06. Garantía y condiciones comerciales</h3>
+<h3>05. Condiciones del servicio</h3>
 <div class="grid">
  <div><label>Garantía de equipos</label><input id="garantiaEquipo" value="Según garantía del fabricante"></div>
  <div><label>Garantía de instalación</label><input id="garantiaInstalacion" value="30 días sobre la instalación"></div>
  <div><label>Forma de pago</label><input id="formaPago" value="Transferencia / efectivo"></div>
- <div><label>Financiación</label><input id="financiacion" value="Consultar financiación con tarjeta"></div>
+ <div><label>Financiación</label><input id="financiacion" value="Consultar opciones con tarjeta"></div>
 </div>
-<label>Condiciones / aclaraciones</label><textarea id="condiciones" placeholder="Condiciones particulares, exclusiones o aclaraciones"></textarea>
+<label>Condiciones / aclaraciones</label><textarea id="condiciones" placeholder="Aclaraciones, tareas no incluidas o condiciones particulares">La reserva de equipos y materiales se confirma con el pago de la seña indicada. Los trabajos adicionales no contemplados en este presupuesto se cotizan por separado.</textarea>
 <div class="quote-footer"><b>SOLUCIONES NTEC</b><br>Seguridad y Tecnología · Alta Gracia, Córdoba<br>WhatsApp 354 750 4349 · Tel. 351 677 6720</div>
 <div class="actions no-print"><button onclick="totalizar()">Calcular</button><button class="orange" onclick="guardarTrabajo()">Guardar presupuesto</button><button onclick="pdf()">Exportar PDF A4</button></div>
 <p class="muted no-print">Para generar el PDF, elegí “Guardar como PDF” en la ventana de impresión de Android.</p>
@@ -131,7 +133,7 @@ const fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maxi
 function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');refreshAll()}
 function tabById(id){let b=[...document.querySelectorAll('nav button')].find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"));tab(id,b)}
 function newFor(r){tabById('nuevo');selectRubro(r,[...document.querySelectorAll('#rubroTiles button')].find(x=>x.textContent.includes(r)))}
-function selectRubro(r,b){rubroActual=r;document.querySelectorAll('#rubroTiles button').forEach(x=>x.classList.remove('selected'));if(b)b.classList.add('selected');$('tipoTrabajo').innerHTML=TIPOS[r].map(x=>'<option>'+x+'</option>').join('');renderCampos();let t=tarifa(r);$('mano').value=t.mano||0;$('itemsBody').innerHTML='';agregarItem('Materiales / equipos',1,t.materiales||0);$('sena').value=t.sena??50}
+function selectRubro(r,b){rubroActual=r;document.querySelectorAll('#rubroTiles button').forEach(x=>x.classList.remove('selected'));if(b)b.classList.add('selected');$('tipoTrabajo').innerHTML=TIPOS[r].map(x=>'<option>'+x+'</option>').join('');renderCampos();let t=tarifa(r);$('mano').value=t.mano||0;$('materialesTotal').value=t.materiales||0;$('itemsBody').innerHTML='';$('sena').value=t.sena??50;totalizar()}
 function renderCampos(){let fields={
 'Climatización':[['Equipo / capacidad','Ej. Split 3000 frigorías'],['Superficie del ambiente (m²)','number'],['Metros de cañería','number'],['Marca / modelo','']],
 'CCTV':[['Cantidad de cámaras','number'],['Marca / modelo',''],['DVR / NVR / almacenamiento',''],['Metros de cable estimados','number']],
@@ -146,9 +148,9 @@ function cargarTarifa(){let r=$('tarRubro').value,t=tarifa(r);$('tarMano').value
 function guardarTarifa(){let a=JSON.parse(localStorage.getItem('ntec_tarifas')||'{}');a[$('tarRubro').value]={mano:+$('tarMano').value||0,materiales:+$('tarMateriales').value||0,sena:+$('tarSena').value||50};localStorage.setItem('ntec_tarifas',JSON.stringify(a));alert('Tarifario guardado para '+$('tarRubro').value)}
 function agregarItem(desc='',cant=1,precio=0){let tr=document.createElement('tr');tr.innerHTML='<td><input class="item-desc" placeholder="Producto / material" value="'+esc(desc)+'"></td><td><input class="item-cant" type="number" min="0" step="0.01" value="'+cant+'" oninput="totalizar()"></td><td><input class="item-precio" type="number" min="0" value="'+precio+'" oninput="totalizar()"></td><td class="item-importe">'+fmt(cant*precio)+'</td><td class="no-print"><button class="light" onclick="this.closest(\'tr\').remove();totalizar()">×</button></td>'; $('itemsBody').appendChild(tr);totalizar()}
 function obtenerItems(){return [...document.querySelectorAll('#itemsBody tr')].map(tr=>({descripcion:tr.querySelector('.item-desc').value,cantidad:+tr.querySelector('.item-cant').value||0,precio:+tr.querySelector('.item-precio').value||0,importe:(+tr.querySelector('.item-cant').value||0)*(+tr.querySelector('.item-precio').value||0)}))}
-function totalizar(){let items=obtenerItems(),mat=items.reduce((s,x)=>s+x.importe,0),mano=+$('mano').value||0,add=+$('adicionales').value||0,desc=+$('descuento').value||0,total=Math.max(0,mat+mano+add-desc),p=Math.min(100,Math.max(0,+$('sena').value||0)),s=total*p/100;$('subtotalItems').textContent=fmt(mat);$('resMano').textContent=fmt(mano);$('resAdicionales').textContent=fmt(add);$('resDescuento').textContent='− '+fmt(desc);$('totalValue').textContent=fmt(total);$('saldoValue').textContent=fmt(total-s);return total}
+function totalizar(){let detalleItems=obtenerItems(),detallado=detalleItems.some(x=>x.descripcion.trim()||x.precio||x.cantidad!==1),mat=detallado?detalleItems.reduce((s,x)=>s+x.importe,0):(+($('materialesTotal').value)||0),mano=+$('mano').value||0,add=+$('adicionales').value||0,desc=+$('descuento').value||0,total=Math.max(0,mat+mano+add-desc),p=Math.min(100,Math.max(0,+$('sena').value||0)),s=total*p/100;$('subtotalItems').textContent=fmt(mat);$('resMano').textContent=fmt(mano);$('resAdicionales').textContent=fmt(add);$('resDescuento').textContent='− '+fmt(desc);$('totalValue').textContent=fmt(total);$('saldoValue').textContent=fmt(total-s);return total}
 function trabajos(){return JSON.parse(localStorage.getItem('ntec_trabajos')||'[]')}
-function guardarTrabajo(){let cliente=$('cliente').value.trim();if(!cliente){alert('Ingresá el nombre del cliente');return}let a=trabajos(),items=obtenerItems(),t={id:Date.now(),fecha:new Date().toLocaleDateString('es-AR'),numero:String(Date.now()).slice(-6),cliente,telefono:$('telefono').value,localidad:$('localidad').value,rubro:$('rubroPres').value||rubroActual,tipo:$('tipoPres').value||$('tipoTrabajo').value,items,materiales:items.reduce((s,x)=>s+x.importe,0),detalleMano:$('detalleMano').value,mano:+$('mano').value||0,adicionales:+$('adicionales').value||0,descuento:+$('descuento').value||0,sena:+$('sena').value||50,validez:$('validez').value,garantiaEquipo:$('garantiaEquipo').value,garantiaInstalacion:$('garantiaInstalacion').value,formaPago:$('formaPago').value,financiacion:$('financiacion').value,condiciones:$('condiciones').value,total:totalizar(),detalle:$('detalle').value,estado:'Pendiente'};$('numeroPres').textContent=t.numero;a.unshift(t);localStorage.setItem('ntec_trabajos',JSON.stringify(a));let c=clientes();if(!c.some(x=>x.telefono&&x.telefono===t.telefono||x.nombre.toLowerCase()===cliente.toLowerCase())){c.push({nombre:cliente,telefono:t.telefono,localidad:t.localidad});localStorage.setItem('ntec_clientes',JSON.stringify(c))}refreshAll();alert('Presupuesto guardado en el historial.')}
+function guardarTrabajo(){let cliente=$('cliente').value.trim();if(!cliente){alert('Ingresá el nombre del cliente');return}let a=trabajos(),items=obtenerItems(),t={id:Date.now(),fecha:new Date().toLocaleDateString('es-AR'),numero:String(Date.now()).slice(-6),cliente,telefono:$('telefono').value,localidad:$('localidad').value,rubro:$('rubroPres').value||rubroActual,tipo:$('tipoPres').value||$('tipoTrabajo').value,items:items.length?items:[{descripcion:'Equipos y materiales',cantidad:1,precio:+$('materialesTotal').value||0,importe:+$('materialesTotal').value||0}],materiales:+$('materialesTotal').value||0,detalleMano:'Mano de obra',mano:+$('mano').value||0,adicionales:+$('adicionales').value||0,descuento:+$('descuento').value||0,sena:+$('sena').value||50,validez:$('validez').value,garantiaEquipo:$('garantiaEquipo').value,garantiaInstalacion:$('garantiaInstalacion').value,formaPago:$('formaPago').value,financiacion:$('financiacion').value,condiciones:$('condiciones').value,total:totalizar(),detalle:$('detalle').value,estado:'Pendiente'};$('numeroPres').textContent=t.numero;a.unshift(t);localStorage.setItem('ntec_trabajos',JSON.stringify(a));let c=clientes();if(!c.some(x=>x.telefono&&x.telefono===t.telefono||x.nombre.toLowerCase()===cliente.toLowerCase())){c.push({nombre:cliente,telefono:t.telefono,localidad:t.localidad});localStorage.setItem('ntec_clientes',JSON.stringify(c))}refreshAll();alert('Presupuesto guardado en el historial.')}
 function clientes(){return JSON.parse(localStorage.getItem('ntec_clientes')||'[]')}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mostrarClientes(){let q=($('buscarCliente').value||'').toLowerCase(),a=clientes().filter(x=>(x.nombre+' '+x.telefono+' '+x.localidad).toLowerCase().includes(q));$('listaClientes').innerHTML=a.length?a.map(x=>'<div class="item"><b>'+esc(x.nombre)+'</b><br>'+esc(x.telefono)+' · '+esc(x.localidad)+'</div>').join(''):'No hay clientes coincidentes.'}
@@ -157,5 +159,5 @@ function cambiarEstado(id,v){let a=trabajos();let x=a.find(t=>t.id===id);if(x)x.
 function exportarCSV(){let a=[['Fecha','Cliente','Teléfono','Localidad','Rubro','Trabajo','Materiales','Mano de obra','Adicionales','Descuento','Total','Estado','Detalle'],...trabajos().map(x=>[x.fecha,x.cliente,x.telefono,x.localidad,x.rubro,x.tipo,x.materiales,x.mano,x.adicionales,x.descuento,x.total,x.estado,x.detalle])],s=a.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}));el.download='ntec-trabajos.csv';el.click()}
 function pdf(){totalizar();if(window.NtecNative&&window.NtecNative.printPdf)window.NtecNative.printPdf();else window.print()}
 function refreshAll(){let a=trabajos();$('kTrabajos').textContent=a.length;$('kClientes').textContent=clientes().length;$('kPendientes').textContent=a.filter(x=>x.estado==='Pendiente').length;$('kTotal').textContent=fmt(a.reduce((s,x)=>s+x.total,0));mostrarClientes();mostrarHistorial()}
-$('tarRubro').innerHTML=RUBROS.map(x=>'<option>'+x+'</option>').join('');$('filtroRubro').innerHTML='<option value="">Todos los rubros</option>'+RUBROS.map(x=>'<option>'+x+'</option>').join('');$('tarRubro').value='Climatización';cargarTarifa();selectRubro('Climatización',document.querySelector('#rubroTiles button'));agregarItem();$('fechaPres').textContent=new Date().toLocaleDateString('es-AR');refreshAll();
+$('tarRubro').innerHTML=RUBROS.map(x=>'<option>'+x+'</option>').join('');$('filtroRubro').innerHTML='<option value="">Todos los rubros</option>'+RUBROS.map(x=>'<option>'+x+'</option>').join('');$('tarRubro').value='Climatización';cargarTarifa();selectRubro('Climatización',document.querySelector('#rubroTiles button'));agregarItem();$('fechaPres').textContent=new Date().toLocaleDateString('es-AR');$('itemsBody').innerHTML='';refreshAll();
 </script></body></html>
