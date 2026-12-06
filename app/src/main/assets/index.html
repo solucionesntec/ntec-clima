@@ -131,7 +131,7 @@ const fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maxi
 function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');refreshAll()}
 function tabById(id){let b=[...document.querySelectorAll('nav button')].find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"));tab(id,b)}
 function newFor(r){tabById('nuevo');selectRubro(r,[...document.querySelectorAll('#rubroTiles button')].find(x=>x.textContent.includes(r)))}
-function selectRubro(r,b){rubroActual=r;document.querySelectorAll('#rubroTiles button').forEach(x=>x.classList.remove('selected'));if(b)b.classList.add('selected');$('tipoTrabajo').innerHTML=TIPOS[r].map(x=>'<option>'+x+'</option>').join('');renderCampos();let t=tarifa(r);$('mano').value=t.mano||0;$('materiales').value=t.materiales||0;$('sena').value=t.sena??50}
+function selectRubro(r,b){rubroActual=r;document.querySelectorAll('#rubroTiles button').forEach(x=>x.classList.remove('selected'));if(b)b.classList.add('selected');$('tipoTrabajo').innerHTML=TIPOS[r].map(x=>'<option>'+x+'</option>').join('');renderCampos();let t=tarifa(r);$('mano').value=t.mano||0;$('itemsBody').innerHTML='';agregarItem('Materiales / equipos',1,t.materiales||0);$('sena').value=t.sena??50}
 function renderCampos(){let fields={
 'Climatización':[['Equipo / capacidad','Ej. Split 3000 frigorías'],['Superficie del ambiente (m²)','number'],['Metros de cañería','number'],['Marca / modelo','']],
 'CCTV':[['Cantidad de cámaras','number'],['Marca / modelo',''],['DVR / NVR / almacenamiento',''],['Metros de cable estimados','number']],
