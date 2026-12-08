@@ -34,13 +34,13 @@ button.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:w
 </style></head><body>
 <header><h1>NTEC</h1><p>SOLUCIONES NTEC · Gestión de servicios técnicos</p></header>
 <nav class="no-print">
-<button class="active" onclick="tab('inicio',this)">Inicio</button><button onclick="tab('nuevo',this)">Nuevo trabajo</button><button onclick="tab('presupuesto',this)">Presupuesto</button><button onclick="tab('clientes',this)">Clientes</button><button onclick="tab('historial',this)">Historial</button><button onclick="tab('ajustes',this)">Tarifarios</button>
+<button class="active" onclick="tab('inicio',this)">Inicio</button><button onclick="tab('calculadora',this)">Calculadora</button><button onclick="tab('nuevo',this)">Nuevo trabajo</button><button onclick="tab('presupuesto',this)">Presupuesto</button><button onclick="tab('clientes',this)">Clientes</button><button onclick="tab('historial',this)">Historial</button><button onclick="tab('ajustes',this)">Tarifarios</button>
 </nav><main>
 <section id="inicio" class="panel active">
 <div class="card"><h2>Panel de gestión</h2><p class="muted">Resumen guardado en este dispositivo</p><div class="grid">
 <div class="kpi"><strong id="kTrabajos">0</strong><span class="muted">Trabajos registrados</span></div><div class="kpi"><strong id="kClientes">0</strong><span class="muted">Clientes</span></div>
 <div class="kpi"><strong id="kPendientes">0</strong><span class="muted">Pendientes</span></div><div class="kpi"><strong id="kTotal">$0</strong><span class="muted">Total presupuestado</span></div></div>
-<button class="full orange" onclick="tabById('nuevo')">+ Crear nuevo trabajo</button></div>
+<button class="full orange" onclick="tabById('nuevo')">+ Crear nuevo trabajo</button><button class="full light" onclick="tabById('calculadora')">Calculadora de aire acondicionado</button></div>
 <div class="card"><h2>Rubros disponibles</h2><div class="tilegrid">
 <button class="tile" onclick="newFor('Climatización')">❄️<b>Climatización</b><small>Instalación, limpieza y reparación</small></button>
 <button class="tile" onclick="newFor('CCTV')">📹<b>CCTV</b><small>Cámaras, DVR/NVR y cableado</small></button>
@@ -49,6 +49,21 @@ button.full{width:100%;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:w
 <button class="tile" onclick="newFor('Conectividad')">📡<b>Conectividad</b><small>Starlink, redes y Wi-Fi</small></button>
 <button class="tile" onclick="newFor('Otros servicios')">🔧<b>Otros servicios</b><small>Trabajos personalizados</small></button>
 </div></div></section>
+
+<section id="calculadora" class="panel"><div class="card">
+<h2>Calculadora de frigorías</h2>
+<p class="muted">Estimación orientativa de capacidad para aire acondicionado según superficie y condiciones del ambiente.</p>
+<label>Superficie del ambiente (m²)</label><input id="aireM2" type="number" min="1" step="0.1" placeholder="Ej. 25">
+<div class="grid">
+ <div><label>Exposición al sol</label><select id="aireSol"><option value="1">Normal</option><option value="1.1">Alta</option><option value="0.9">Baja</option></select></div>
+ <div><label>Altura del techo</label><select id="aireAlt"><option value="1">Normal</option><option value="1.1">Alta</option></select></div>
+ <div><label>Aislación térmica</label><select id="aireAis"><option value="1">Normal</option><option value="1.1">Deficiente</option><option value="0.95">Buena</option></select></div>
+ <div><label>Personas habituales</label><input id="airePers" type="number" min="1" value="2"></div>
+</div>
+<button class="full orange" onclick="calcularFrigorias()">Calcular capacidad</button>
+<div id="aireResultado" class="result">Ingresá los datos del ambiente y calculá la capacidad estimada.</div>
+<p class="muted">El resultado es una referencia inicial. La selección definitiva debe considerar también ventanas, orientación, equipos que generan calor y condiciones reales de instalación.</p>
+</div></section>
 
 <section id="nuevo" class="panel"><div class="card"><h2>Nuevo trabajo</h2><label>Seleccionar rubro</label><div class="tilegrid" id="rubroTiles">
 <button class="tile selected" onclick="selectRubro('Climatización',this)">❄️<b>Climatización</b><small>Aire acondicionado</small></button>
@@ -132,6 +147,7 @@ let rubroActual='Climatización',datosTecnicos={};
 const fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(n)||0);
 function tab(id,b){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');refreshAll()}
 function tabById(id){let b=[...document.querySelectorAll('nav button')].find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"));tab(id,b)}
+function calcularFrigorias(){let m=Number($('aireM2').value);if(!Number.isFinite(m)||m<=0){$('aireResultado').textContent='Ingresá una superficie válida mayor que cero.';return}let sol=Number($('aireSol').value),alt=Number($('aireAlt').value),ais=Number($('aireAis').value),pers=Math.max(1,Number($('airePers').value)||1);let btu=m*650*sol*alt*ais+(pers-2)*150;let f=Math.max(0,Math.round(btu/3.968));let comercial=Math.ceil(f/500)*500;$('aireResultado').innerHTML='<b class="big">'+f.toLocaleString('es-AR')+' frigorías</b><br>Capacidad comercial de referencia: <b>'+comercial.toLocaleString('es-AR')+' frigorías</b>'}
 function newFor(r){tabById('nuevo');selectRubro(r,[...document.querySelectorAll('#rubroTiles button')].find(x=>x.textContent.includes(r)))}
 function selectRubro(r,b){rubroActual=r;document.querySelectorAll('#rubroTiles button').forEach(x=>x.classList.remove('selected'));if(b)b.classList.add('selected');$('tipoTrabajo').innerHTML=TIPOS[r].map(x=>'<option>'+x+'</option>').join('');renderCampos();let t=tarifa(r);$('mano').value=t.mano||0;$('materialesTotal').value=t.materiales||0;$('itemsBody').innerHTML='';$('sena').value=t.sena??50;totalizar()}
 function renderCampos(){let fields={
